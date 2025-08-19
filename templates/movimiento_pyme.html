@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movimiento de Stock - Inventario PYME</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f8f9fa;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        .user-info {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .nav {
+            background: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .nav a {
+            text-decoration: none;
+            color: #3498db;
+            margin-right: 25px;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        .nav a:hover {
+            background: #e3f2fd;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .product-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border-left: 4px solid #3498db;
+        }
+        .product-info h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .info-item {
+            text-align: center;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .info-label {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+        .info-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        .form-control:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+        .form-control textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid;
+        }
+        .alert-info {
+            background: #e3f2fd;
+            color: #1976d2;
+            border-color: #2196f3;
+        }
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border-color: #ffc107;
+        }
+        small {
+            color: #7f8c8d;
+            font-size: 12px;
+            display: block;
+            margin-top: 5px;
+        }
+        .text-center {
+            text-align: center;
+        }
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            .btn-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Movimiento de Stock</h1>
+        <div class="user-info">Usuario: {{ session.usuario }} | YordyBR | 2025-08-19 00:58:35 UTC</div>
+    </div>
+
+    <nav class="nav">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/productos">Productos</a>
+        <a href="/reportes">Reportes</a>
+        <a href="/test">Test</a>
+        <a href="/salir" style="color: #e74c3c;"> Salir</a>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <h2>Registrar Movimiento de Inventario</h2>
+            
+            {% if producto %}
+            <div class="product-info">
+                <h3>Información del Producto</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Código</div>
+                        <div class="info-value">{{ producto[0] }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Nombre</div>
+                        <div class="info-value">{{ producto[1] }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Stock Actual</div>
+                        <div class="info-value">{{ producto[2] }} unidades</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-info">
+                <strong>Tipos de movimiento:</strong><br>
+                • <strong>ENTRADA:</strong> Recepción de mercancía, compras, devoluciones<br>
+                • <strong>SALIDA:</strong> Ventas, entregas, productos dañados<br>
+                • <strong>AJUSTE:</strong> Corrección de inventario, conteo físico
+            </div>
+
+            <form method="POST" action="/procesar_movimiento" onsubmit="return validarFormulario()">
+                <input type="hidden" name="producto_id" value="{{ producto_id }}">
+                <input type="hidden" id="stockActual" value="{{ producto[2] }}">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tipo">Tipo de Movimiento *</label>
+                        <select name="tipo" id="tipo" class="form-control" required onchange="cambiarTipo()">
+                            <option value="">Seleccionar tipo...</option>
+                            <option value="ENTRADA">ENTRADA - Agregar stock</option>
+                            <option value="SALIDA">SALIDA - Reducir stock</option>
+                            <option value="AJUSTE">AJUSTE - Corregir stock</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="cantidad">Cantidad *</label>
+                        <input type="number" name="cantidad" id="cantidad" class="form-control" min="1" placeholder="0" required>
+                        <small id="cantidadHelp">
+                            Ingresa la cantidad del movimiento
+                        </small>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="precio">Precio Unitario (Opcional)</label>
+                    <input type="number" name="precio" id="precio" class="form-control" step="0.01" min="0" placeholder="0.00">
+                    <small>Precio de compra o venta por unidad</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="motivo">Motivo del Movimiento *</label>
+                    <textarea name="motivo" id="motivo" class="form-control" placeholder="Describe el motivo del movimiento..." required></textarea>
+                </div>
+
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">Registrar Movimiento</button>
+                    <a href="/productos" class="btn btn-secondary">❌ Cancelar</a>
+                </div>
+            </form>
+            
+            {% else %}
+            <div class="alert alert-warning">
+                <h4>❌ Producto no encontrado</h4>
+                <p>No se pudo cargar la información del producto.</p>
+                <div class="text-center" style="margin-top: 15px;">
+                    <a href="/productos" class="btn btn-primary">Volver a Productos</a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function cambiarTipo() {
+            var tipo = document.getElementById('tipo').value;
+            var cantidad = document.getElementById('cantidad');
+            var motivo = document.getElementById('motivo');
+            var cantidadHelp = document.getElementById('cantidadHelp');
+            
+            switch(tipo) {
+                case 'ENTRADA':
+                    cantidad.placeholder = 'Cantidad a agregar';
+                    motivo.placeholder = 'Ej: Compra a proveedor, devolución de cliente...';
+                    cantidadHelp.textContent = 'Cantidad de productos que entran al inventario';
+                    break;
+                case 'SALIDA':
+                    cantidad.placeholder = 'Cantidad a reducir';
+                    motivo.placeholder = 'Ej: Venta, producto dañado, merma...';
+                    cantidadHelp.textContent = 'Cantidad de productos que salen del inventario';
+                    break;
+                case 'AJUSTE':
+                    cantidad.placeholder = 'Stock final deseado';
+                    motivo.placeholder = 'Ej: Conteo físico, corrección de error...';
+                    cantidadHelp.textContent = 'Stock total que debe quedar después del ajuste';
+                    break;
+                default:
+                    cantidad.placeholder = '0';
+                    motivo.placeholder = 'Describe el motivo del movimiento...';
+                    cantidadHelp.textContent = 'Ingresa la cantidad del movimiento';
+            }
+        }
+
+        function validarFormulario() {
+            var tipo = document.getElementById('tipo').value;
+            var cantidad = parseInt(document.getElementById('cantidad').value);
+            var stockActual = parseInt(document.getElementById('stockActual').value);
+            
+            if (!tipo) {
+                alert(' Error: Debes seleccionar un tipo de movimiento');
+                return false;
+            }
+            
+            if (!cantidad || cantidad <= 0) {
+                alert(' Error: La cantidad debe ser mayor a 0');
+                return false;
+            }
+            
+            if (tipo === 'SALIDA' && cantidad > stockActual) {
+                alert(' Error: No puedes sacar más productos de los que hay en stock.\n\nStock actual: ' + stockActual + '\nCantidad solicitada: ' + cantidad);
+                return false;
+            }
+            
+            if (tipo === 'AJUSTE' && cantidad < 0) {
+                alert(' Error: El stock ajustado no puede ser negativo');
+                return false;
+            }
+            
+            return confirm('¿Estás seguro de registrar este movimiento?\n\nTipo: ' + tipo + '\nCantidad: ' + cantidad);
+        }
+    </script>
+</body>
+</html>
